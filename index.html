@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gadget Store Demand Forecasting</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="loginScreen" class="login-wrap">
+  <form id="loginForm" class="login-box">
+    <div class="login-logo">GF</div>
+    <h1>Gadget Store</h1>
+    <p class="muted">Demand Forecasting System</p>
+
+    <label for="loginUser">Username</label>
+    <input id="loginUser" type="text" autocomplete="username" required>
+
+    <label for="loginPass">Password</label>
+    <input id="loginPass" type="password" autocomplete="current-password" required>
+
+    <p id="loginError" class="error hidden"></p>
+    <button type="submit" class="btn primary full">Log In</button>
+    <p class="hint">Demo accounts: <b>admin / admin123</b> or <b>staff / staff123</b></p>
+  </form>
+</div>
+
+<!-- ================= MAIN APP ================= -->
+<div id="appScreen" class="app hidden">
+
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-logo">GF</span> Gadget Store</div>
+    <nav id="nav">
+      <a href="#dashboard" data-page="dashboard">Dashboard</a>
+      <a href="#products" data-page="products">Products List</a>
+      <a href="#sales" data-page="sales">Sales Records</a>
+      <a href="#import" data-page="import">Import Data</a>
+      <a href="#forecast" data-page="forecast">Demand Forecast</a>
+      <a href="#reports" data-page="reports">Reports</a>
+      <a href="#users" data-page="users" id="navUsers">Users</a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h2 id="pageTitle">Dashboard</h2>
+      <div class="topbar-right">
+        <span id="userLabel" class="muted"></span>
+        <button id="logoutBtn" class="btn small">Log Out</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ===== DASHBOARD ===== -->
+      <section id="page-dashboard" class="page">
+        <div id="dashEmpty" class="card empty hidden">
+          <h3>No sales data yet</h3>
+          <p>Import a CSV or Excel file to see your dashboard and forecasts.</p>
+          <a href="#import" class="btn primary">Go to Import Data</a>
+        </div>
+        <div id="dashBody">
+          <div id="dashKpis" class="kpis"></div>
+          <div class="card advice-card" id="dashAdvice"></div>
+          <div class="grid two">
+            <div class="card wide">
+              <h3>Total Units Sold: Actual vs Forecast</h3>
+              <div class="chart-box"><canvas id="chDashForecast"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>Revenue by Category</h3>
+              <div class="chart-box"><canvas id="chDashCategory"></canvas></div>
+            </div>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>Top 5 Products (Units Sold)</h3>
+              <div class="chart-box"><canvas id="chDashTop"></canvas></div>
+            </div>
+            <div class="card wide">
+              <h3>Forecast Highlights <span class="muted small-text">(biggest expected changes)</span></h3>
+              <div class="table-wrap"><table id="dashHighlights"></table></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PRODUCTS ===== -->
+      <section id="page-products" class="page hidden">
+        <div class="card">
+          <div class="toolbar">
+            <input id="prodSearch" type="search" placeholder="Search product...">
+            <select id="prodCategory"></select>
+            <span id="prodCount" class="muted"></span>
+          </div>
+          <div class="table-wrap"><table id="prodTable"></table></div>
+        </div>
+      </section>
+
+      <!-- ===== SALES RECORDS ===== -->
+      <section id="page-sales" class="page hidden">
+        <div class="card">
+          <div class="toolbar">
+            <input id="saleSearch" type="search" placeholder="Search product...">
+            <select id="saleCategory"></select>
+            <span id="saleCount" class="muted"></span>
+            <button id="addSaleBtn" class="btn primary push-right">+ Add Record</button>
+          </div>
+          <div class="table-wrap"><table id="saleTable"></table></div>
+          <div id="salePager" class="pager"></div>
+        </div>
+      </section>
+
+      <!-- ===== IMPORT ===== -->
+      <section id="page-import" class="page hidden">
+        <div class="card">
+          <h3>Import Sales File</h3>
+          <p class="muted">Choose a <b>.csv</b> or <b>Excel (.xlsx)</b> file. The first row must have these column names:</p>
+          <p class="format-box">Date | Product | Category | Units Sold | Unit Price | Purchase address <span class="muted">(optional)</span></p>
+          <p class="muted small-text">Example row: <code>1/1/2025, 27in FHD Monitor, Monitors, 8, 149.99</code></p>
+          <div class="toolbar">
+            <input id="importFile" type="file" accept=".csv,.xlsx,.xls">
+          </div>
+          <div id="importPreview"></div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <h3 class="no-margin">Import History</h3>
+            <button id="clearDataBtn" class="btn small danger push-right">Delete All Sales Data</button>
+          </div>
+          <div class="table-wrap"><table id="historyTable"></table></div>
+        </div>
+      </section>
+
+      <!-- ===== FORECAST ===== -->
+      <section id="page-forecast" class="page hidden">
+        <div class="card">
+          <div class="toolbar">
+            <label>Category
+              <select id="fcCategory"></select>
+            </label>
+            <label>Product
+              <select id="fcProduct"></select>
+            </label>
+            <label>Months to forecast
+              <select id="fcHorizon">
+                <option value="1">1 month</option>
+                <option value="2">2 months</option>
+                <option value="3" selected>3 months</option>
+                <option value="4">4 months</option>
+                <option value="6">6 months</option>
+                <option value="12">12 months</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="fcMessage" class="card empty hidden"></div>
+        <div id="fcBody">
+          <div class="card advice-card" id="fcAdvice"></div>
+          <div class="card">
+            <h3 id="fcChartTitle">Units Sold: Actual vs Forecast</h3>
+            <div class="chart-box tall"><canvas id="chForecast"></canvas></div>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>Forecast Table</h3>
+              <div class="table-wrap"><table id="fcTable"></table></div>
+            </div>
+            <div class="card">
+              <h3>How reliable is this forecast?</h3>
+              <div id="fcAccuracy"></div>
+              <details class="how">
+                <summary>How does the forecast work?</summary>
+                <ol>
+                  <li>Daily sales are added up into <b>monthly totals</b>.</li>
+                  <li>A straight line (<b>linear regression</b>) is fitted to find if sales are going up or down over time. This is the <b>trend</b>.</li>
+                  <li>Each calendar month is compared with the trend to find the <b>seasonal pattern</b> (for example, December is usually busier). This needs at least 24 months of data.</li>
+                  <li>Forecast = <b>trend value &times; seasonal factor</b>.</li>
+                  <li>To test it, the last 3 real months are hidden, predicted, and compared with the real numbers to get the <b>accuracy</b>.</li>
+                </ol>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== REPORTS ===== -->
+      <section id="page-reports" class="page hidden">
+        <div class="card no-print">
+          <div class="toolbar">
+            <label>Report type
+              <select id="repType">
+                <option value="sales">Sales Report</option>
+                <option value="forecast">Forecast Report</option>
+              </select>
+            </label>
+            <label id="repFromWrap">From <input id="repFrom" type="date"></label>
+            <label id="repToWrap">To <input id="repTo" type="date"></label>
+            <button id="repPrint" class="btn primary push-right">Print Report</button>
+          </div>
+        </div>
+        <div id="reportPaper" class="paper"></div>
+      </section>
+
+      <!-- ===== USERS ===== -->
+      <section id="page-users" class="page hidden">
+        <div class="card">
+          <div class="toolbar">
+            <h3 class="no-margin">System Users</h3>
+            <button id="addUserBtn" class="btn primary push-right">+ Add User</button>
+          </div>
+          <div class="table-wrap"><table id="userTable"></table></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================= POP-UP FORM ================= -->
+<dialog id="modal">
+  <form id="modalForm" method="dialog">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <p id="modalError" class="error hidden"></p>
+    <div class="modal-actions">
+      <button type="button" id="modalCancel" class="btn">Cancel</button>
+      <button type="submit" class="btn primary" id="modalOk">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="lib/chart.umd.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/importer.js"></script>
+<script src="js/forecast.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
